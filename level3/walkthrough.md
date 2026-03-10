@@ -91,6 +91,8 @@ The goal here is to know which `%<index>$x` in printf corresponds to our input o
    python -c 'print "AAAA." + "%x."*10' | ./level3
 
 3. Look at the output. You will see hex values printed, one for each `%x`. Find where `41414141` appears (the hex for `AAAA`).
+
+   Each `%x` prints one 4‑byte value from the stack, in order: the first `%x` prints the first argument that `printf` sees on the stack, the second `%x` the next one, and so on. We look for `41414141` because that is `"AAAA"` in hex.
    - Example (OUTPUT SHAPE ONLY, VALUES WILL DIFFER):
 
      AAAA.1.2.3.41414141.5.6.7.8.9.

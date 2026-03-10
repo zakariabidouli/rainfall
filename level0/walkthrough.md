@@ -13,7 +13,7 @@ To exploit the `level0` binary, you must provide the specific integer it is prog
 
 ### 2. Exploit command
 
-To get the shell and access the next level's code or password, run:
+From the RainFall VM, logged in as the `level0` user and in the directory where the `level0` binary lives (usually your home directory), run:
 
 ```bash
 ./level0 423

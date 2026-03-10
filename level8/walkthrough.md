@@ -15,10 +15,10 @@ The Flaw: The program manages two global pointers, auth (ptr) and service. The l
 
 Attack Steps
 
-Initialize Auth: Provide the input auth  (including the trailing space). This triggers the malloc(4) call and assigns a heap address to ptr.
+Initialize Auth: Provide the input `auth ` (the word `auth` followed by a **space**, then Enter). This triggers the `malloc(4)` call and assigns a heap address to `ptr`.
 
 
-Note: If you just type auth without a space, the address remains (nil), causing a Segmentation Fault during login because the program cannot read offset 32 from a null address.
+Note: If you just type `auth` without a space, the address remains `(nil)`, causing a Segmentation Fault during `login` because the program cannot read offset 32 from a null address.
 
 
 Heap Spray (Service): Provide the input service. The service command uses strdup, which allocates new memory on the heap.
@@ -29,7 +29,7 @@ Verify Offset: Observe the addresses printed by the program. You need the addres
 Example: If auth is at 0x804a008, you need service to reach 0x804a028. You may need to call service multiple times to move the heap pointer forward.
 
 
-Execution: Once the service allocation overlaps the memory location ptr + 32, provide the input login. The program reads the non-zero data in the service buffer, interprets it as a "True" authentication flag, and executes system("/bin/sh").
+Execution: Once the service allocation overlaps the memory location `ptr + 32` (that is, once the program prints addresses such that `service == auth + 0x20`, for example `auth = 0x804a008` and `service = 0x804a028`), provide the input `login`. The program reads the non-zero data in the `service` buffer, interprets it as a "True" authentication flag, and executes `system("/bin/sh")`.
 
 
 

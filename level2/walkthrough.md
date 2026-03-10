@@ -25,10 +25,19 @@ Goal
   - You should see `EIP = 0x41414141` → overflow confirmed.
 - Disassemble `p` to get the buffer size:
   - `disas p`
-  - Look for: `lea -0x4c(%ebp), %eax` → buffer is 0x4c (76) bytes.
-- Stack layout inside `p`:
-  - `[buf (76 bytes)] [saved EBP (4)] [RET (4)]`
-  - Offset from start of buf to saved RET = 76 + 4 = **80 bytes**.
+  - Look for an instruction like:
+
+    ```text
+    lea -0x4c(%ebp), %eax
+    ```
+
+    The `0x4c` here is the buffer size in hex (76 bytes), so the layout on the stack is:
+
+    - 76 bytes: `buf`
+    - 4 bytes: saved EBP
+    - 4 bytes: saved RET
+
+    which means the offset from the start of `buf` to the saved RET is `76 + 4 = 80` bytes.
 
 2. Find libc addresses in gdb
 - Set breakpoint and run:
@@ -50,6 +59,8 @@ Goal
   - `SYSTEM = 0xb7e6b060`
   - `EXIT   = 0xb7e5ebe0`
   - `BINSH  = 0xb7f8cc58`
+
+These addresses are **examples** from the RainFall environment. On your system you must re-run `p system`, `p exit`, and the `find ... "/bin/sh"` command and substitute the addresses you actually get.
 
 3. Avoid the stack check with a ret gadget
 - The check rejects saved RET if its high bits are `0xb...`.
@@ -86,6 +97,11 @@ Goal
   - `python -c '...'` prints the crafted payload.
   - `cat` keeps stdin open so the spawned `/bin/sh` stays interactive.
   - The whole pipeline feeds the payload to `./level2`.
+
+In this one-liner:
+
+- `"A"*80` builds the padding to reach the saved return address.
+- Each `struct.pack("<I", ...)` appends a 4‑byte little‑endian address to the payload in order: first `RETGAD`, then `SYSTEM`, then `EXIT`, then `BINSH`.
 
 6. Post-exploit steps
 - In the spawned shell:

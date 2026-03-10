@@ -106,7 +106,7 @@ In `gdb`, we find the address of `SHELLCODE`:
 $1 = 0xbffff4fe
 ```
 
-Since the stack shifts slightly outside of `gdb`, we add ~500 bytes to land in the middle of the NOPs: `0xbffff6f2`.
+Since the stack shifts slightly outside of `gdb`, we add ~500 bytes to land in the middle of the NOPs: `0xbffff6f2`. The exact adjustment compensates for differences between the stack layout under `gdb` and during a normal run; in practice you may need to tweak this value slightly on your own system by trial and error.
 
 #### Step 3: Crafting the payload
 
@@ -114,6 +114,8 @@ We need to overwrite the return address of `main`. Through testing and disassemb
 
 - **Input 1**: 20 `"A"` characters (to break the null terminator).
 - **Input 2**: 9 bytes of padding + address (4 bytes) + padding to keep it under 20 bytes.
+
+The 9‑byte offset into the second input was found empirically by sending patterns of different lengths and checking where the return address changed in `gdb`. You can reproduce this by experimenting with incremental padding lengths or using cyclic patterns to locate the exact overwrite position.
 
 ```bash
 (python -c 'print "A"*20'; python -c 'print "A"*9 + "\xf2\xf6\xff\xbf" + "A"*7'; cat) | ./bonus0

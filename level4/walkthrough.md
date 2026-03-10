@@ -48,6 +48,8 @@ We will use 2 × %hn:
 - First %hn at M_LO writes LOW.
 - Second %hn at M_HI writes HIGH using wrap-around.
 
+We use two `%hn` writes (16 bits each) instead of one `%n` (32 bits) so that we can control the low and high 16‑bit halves of `m` separately, using manageable padding values.
+
 Account for already-printed bytes: we place 2 addresses (8 bytes) before format text:
   PAD1 = LOW  - 8              = 21820
   PAD2 = (HIGH - LOW) & 0xffff = 43966
@@ -75,6 +77,13 @@ Result
 - This sets `m = 0x01025544`.
 - `n()` then calls `system(\"/bin/cat /home/user/level5/.pass\");`.
 - The level5 password is printed directly.
+
+Here:
+
+- `M_LO` / `M_HI` are the low and high 16‑bit halves of `m`.
+- `PAD1` prints just enough characters to reach `LOW`.
+- `PAD2` then wraps and advances from `LOW` up to `HIGH`.
+- `%IDX0$hn` and `%IDX1$hn` write those 16‑bit values into `M_LO` and `M_HI`.
 
 pass: 0f99ba5e9c446258a69b290407a6c60859e9c2d25b26575cafc9ae6d75e9456a
 ```

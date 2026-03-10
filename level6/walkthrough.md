@@ -48,7 +48,7 @@ Result: 0x08048454
 
 2. Determine the Offset
 Action: Calculate the distance between the start of the first malloc (64 bytes) and the second malloc (4 bytes).
-Why: We need to know exactly how much "padding" is required before our payload hits the function pointer. On this 32-bit system, the heap includes metadata between chunks, typically resulting in a 72-byte offset.
+Why: We need to know exactly how much "padding" is required before our payload hits the function pointer. On this 32-bit system, the heap includes metadata between chunks, so a 64‑byte `malloc` chunk is preceded by 8 bytes of heap metadata. That makes the distance from the start of the user buffer to the next chunk’s user data `64 + 8 = 72` bytes.
 
 3. Craft the Payload
 Action: Construct a string consisting of 72 dummy characters followed by the address of n in Little Endian format.
@@ -64,6 +64,8 @@ Run the binary with the following argument:
 
 Bash
 ./level6 $(python -c 'print "A"*72 + "\x54\x84\x04\x08"')
+
+Here `"A"*72` overflows the 64‑byte buffer and the following 8 bytes of metadata, and the final 4 bytes (`\x54\x84\x04\x08`) replace the stored function pointer with the address of `n`.
 
 
 objdump -d level6 | grep "<n>:"
